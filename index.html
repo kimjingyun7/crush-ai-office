@@ -190,6 +190,23 @@
   }
   .lbl.n{background:var(--crimson)}
   .val{margin:0;font-size:11.2px;line-height:1.48;color:#3a352f;letter-spacing:-.015em;word-break:keep-all}
+  .hours{
+    display:flex;align-items:center;gap:6px;margin-top:7px;
+    background:linear-gradient(180deg,#fbf3e2,#f6e9cf);
+    border:1px solid #e2cda3;border-radius:9px;
+    padding:5px 8px;font-size:10px;font-weight:800;color:#8b6a30;
+    letter-spacing:-.01em;line-height:1.2;
+  }
+  .hours .ico{font-size:11px;line-height:1;flex:0 0 auto}
+  .hours b{
+    margin-left:auto;font-size:12.5px;font-weight:900;color:#8f3a16;
+    letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .note .hours-inline{
+    display:inline-block;background:#f8ecd3;border:1px solid #e6d3ae;border-radius:6px;
+    padding:1px 6px;margin-right:5px;font-weight:900;color:#8f3a16;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
   .tail{
     position:absolute;width:13px;height:13px;background:var(--paper2);
     transform:rotate(45deg);border-radius:2px;
@@ -361,6 +378,7 @@
             <button class="x" id="sbClose" aria-label="말풍선 닫기">✕</button>
           </div>
           <p class="zone"><i></i><span id="sbZone"></span></p>
+          <div class="hours" id="sbHours"></div>
           <div class="row"><span class="lbl">하는 일</span><p class="val" id="sbTask"></p></div>
           <div class="row"><span class="lbl n">다음</span><p class="val" id="sbNext"></p></div>
           <span class="tail" id="stail"></span>
@@ -378,6 +396,7 @@
             <button class="x" id="fbClose" aria-label="말풍선 닫기">✕</button>
           </div>
           <p class="zone"><i></i><span id="fbZone"></span></p>
+          <div class="hours" id="fbHours"></div>
           <div class="row"><span class="lbl">하는 일</span><p class="val" id="fbTask"></p></div>
           <div class="row"><span class="lbl n">다음</span><p class="val" id="fbNext"></p></div>
           <span class="tail" id="ftail"></span>
@@ -425,6 +444,10 @@ var S = 1, dpr = 1;
 var bg = document.createElement('canvas');
 var bgx = bg.getContext('2d');
 var TAU = Math.PI * 2;
+
+/* ---------- 운영 · 작업 시간 ---------- */
+var SHOP_HOURS  = '10:30 - 20:00';
+var FIELD_HOURS = '08:00 - 17:00';
 
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function rnd(a,b){ return a + Math.random()*(b-a); }
@@ -2161,7 +2184,7 @@ var SAMO = {
   id:'samo', name:'사모님', rank:'매장 총괄', st:'일하는 중 · 매장 운영', state:'working',
   zone:'의류 도매매장 (3평)',
   task:'도매 매장 현장 운영, 거래처 주문·영수증 정리, CRUSH POS 활용 및 도매 행거샷 관리',
-  next:'마감보고 공유 확인 · 도매 신상 촬영',
+  next:'영업 마감(20:00) 후 마감보고 공유 확인 · 도매 신상 촬영',
   pal:{skin:'#f7d4b4', hair:'#3b2d27', shirt:'#c68b85', shade:'#b1776f', pants:'#3f4650'},
   hair:'bun',
   seat:{x:556, y:462},
@@ -3155,6 +3178,8 @@ function fillShopBubble(){
   document.getElementById('sbRank').textContent = SAMO.rank;
   document.getElementById('sbName').textContent = SAMO.name;
   document.getElementById('sbZone').textContent = SAMO.zone;
+  document.getElementById('sbHours').innerHTML =
+    '<span class="ico" aria-hidden="true">🕒</span><span>운영시간</span><b>' + SHOP_HOURS + '</b>';
   document.getElementById('sbTask').textContent = SAMO.task;
   document.getElementById('sbNext').textContent = SAMO.next;
   var b = document.getElementById('sbBadge');
@@ -4546,7 +4571,7 @@ var FIELD_INFO = {
   stateLabel: '일하는 중',
   zone: '천연가스발전소 현장',
   task: '대형 배관 주변 시스템·강관 비계 설치 및 해체. 녹색 안전모·파란 작업복·안전벨트·공구벨트(임팩렌치·렌치·절단기·가위) 착용 현장 작업',
-  next: '현장 안전 점검 · 퇴근 후 크러쉬 사업 총괄'
+  next: '17:00 작업 종료 후 현장 안전 점검 · 퇴근 후 크러쉬 사업 총괄'
 };
 
 function fillFieldBubble(){
@@ -4555,6 +4580,8 @@ function fillFieldBubble(){
   fBubBadge.className = 'badge w';
   fBubBadge.querySelector('span').textContent = FIELD_INFO.stateLabel;
   fBubZone.textContent = FIELD_INFO.zone;
+  document.getElementById('fbHours').innerHTML =
+    '<span class="ico" aria-hidden="true">🕒</span><span>작업시간</span><b>' + FIELD_HOURS + '</b>';
   fBubTask.textContent = FIELD_INFO.task;
   fBubNext.textContent = FIELD_INFO.next;
 }
@@ -4731,8 +4758,8 @@ var SPACE_HINT = {
 };
 var SPACE_NOTE = {
   office: '<span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 직원들의 업무 상태가 바뀌면 사무실을 다시 만들어 달라고 하면 돼요.</span>',
-  shop: '<span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 사모님의 3평 도매매장. 매장 운영이 바뀌면 다시 만들어 달라고 하면 돼요.</span>',
-  field: '<span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 천연가스발전소 비계 현장. 현장 구성이 바뀌면 다시 만들어 달라고 하면 돼요.</span>'
+  shop: '<span class="dot"></span><span><span class="hours-inline">운영시간 ' + SHOP_HOURS + '</span><b>2026-11-29 기준 스냅샷.</b> 사모님의 3평 도매매장. 매장 운영이 바뀌면 다시 만들어 달라고 하면 돼요.</span>',
+  field: '<span class="dot"></span><span><span class="hours-inline">작업시간 ' + FIELD_HOURS + '</span><b>2026-11-29 기준 스냅샷.</b> 천연가스발전소 비계 현장. 현장 구성이 바뀌면 다시 만들어 달라고 하면 돼요.</span>'
 };
 
 function syncSpaceUI(name){
