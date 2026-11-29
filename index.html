@@ -109,12 +109,12 @@
   }
 
   /* ---------- space tabs ---------- */
-  .spaces{display:flex;align-items:center;gap:5px;padding:0 2px}
+  .spaces{display:flex;align-items:center;gap:4px;padding:0 1px}
   .tab{
     appearance:none;border:1px solid var(--line);background:rgba(255,253,247,.82);
-    color:#6f6555;border-radius:999px;padding:0 11px;min-height:30px;
-    font:800 11.5px/1 inherit;letter-spacing:-.02em;
-    display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+    color:#6f6555;border-radius:999px;padding:0 9px;min-height:30px;
+    font:800 10.8px/1 inherit;letter-spacing:-.03em;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex:0 0 auto;
     transition:background .16s,color .16s,border-color .16s,box-shadow .16s,transform .1s;
     -webkit-tap-highlight-color:transparent;
   }
@@ -125,8 +125,12 @@
   }
   .arrow{
     margin-left:auto;display:inline-flex;align-items:center;gap:4px;
-    font-size:9.5px;font-weight:800;color:#a2947c;letter-spacing:-.02em;
-    transition:opacity .5s ease;
+    font-size:9px;font-weight:800;color:#a2947c;letter-spacing:-.02em;
+    transition:opacity .5s ease;flex:0 0 auto;
+  }
+  @media (max-width:430px){
+    .arrow span{display:none}
+    .tab{font-size:10.4px;padding:0 8px;gap:3px}
   }
   .arrow b{font-size:12px;line-height:1}
   .arrow.gone{opacity:0}
@@ -275,7 +279,24 @@
   body[data-space="office"] #shopChips{display:none}
   body[data-space="shop"] .foot .sep,
   body[data-space="shop"] .foot .legend{display:none}
+  body[data-space="field"] #filters,
+  body[data-space="field"] #people,
+  body[data-space="field"] #dayline{display:none}
+  body[data-space="office"] #fieldChips,
+  body[data-space="shop"] #fieldChips{display:none}
+  body[data-space="field"] #shopChips{display:none}
+  body[data-space="field"] .foot .sep,
+  body[data-space="field"] .foot .legend{display:none}
   .chip.spot i{background:var(--amber)}
+
+  /* 현장 캐릭터 아바타(녹색 안전모) */
+  .avatar.hardhat i{background:#2fae52;top:-9px;height:27px;border-radius:15px 15px 7px 7px;box-shadow:0 2px 0 #1c8440}
+  .avatar.hardhat u{display:none}
+  .avatar.hardhat::after{
+    content:"";position:absolute;left:-2px;top:12px;width:36px;height:4.5px;border-radius:3px;
+    background:#1c8440;box-shadow:0 -1px 0 rgba(255,255,255,.35) inset;z-index:2;
+  }
+  .avatar.hardhat b{top:21px;background:#3a3330 !important;box-shadow:9px 0 0 #3a3330 !important}
 
   @media (min-width:700px){
     .dayline{display:none}
@@ -295,7 +316,7 @@
     <div class="logo">CRUSH</div>
     <div class="ttl">
       <h1>크러쉬 AI 사무실 <span class="live"><i></i>LIVE</span></h1>
-      <p>AI 직원 7명 + 사모님 · 캐릭터를 눌러 보세요</p>
+      <p>AI 직원 7명 + 사모님 + 현장 · 캐릭터를 눌러 보세요</p>
     </div>
     <div class="now">
       <strong id="clk">--:--</strong>
@@ -306,10 +327,11 @@
   <nav class="spaces" role="tablist" aria-label="공간 전환">
     <button class="tab" type="button" role="tab" id="tabOffice" data-space="office" aria-selected="true">🏢 AI 사무실</button>
     <button class="tab" type="button" role="tab" id="tabShop" data-space="shop" aria-selected="false">👗 도매 매장</button>
+    <button class="tab" type="button" role="tab" id="tabField" data-space="field" aria-selected="false">🏗️ 발전소 현장</button>
     <span class="arrow" id="arrow"><span>옆으로 넘겨요</span> <b>→</b></span>
   </nav>
 
-  <section class="stage" id="stage" aria-label="크러쉬 AI 사무실과 사모님의 3평 도매매장 배치도. 옆으로 넘겨 공간을 바꿔 볼 수 있다.">
+  <section class="stage" id="stage" aria-label="크러쉬 AI 사무실, 사모님의 3평 도매매장, 천연가스발전소 비계 현장 배치도. 옆으로 넘겨 공간을 바꿔 볼 수 있다.">
     <div class="track" id="track">
       <div class="scene" id="sceneOffice" role="group" aria-label="크러쉬 AI 사무실, 직원 7명이 각자 자리에서 일하고 있다">
         <canvas id="office"></canvas>
@@ -344,6 +366,23 @@
           <span class="tail" id="stail"></span>
         </div>
       </div>
+
+      <div class="scene" id="sceneField" role="group" aria-label="천연가스발전소 비계 현장. 대형 배관 주변에 세운 시스템 비계와 현장 작업자">
+        <canvas id="field"></canvas>
+
+        <div class="bubble" id="fieldBubble" hidden role="dialog" aria-modal="false" aria-label="현장 정보">
+          <div class="bub-top">
+            <span class="avatar hardhat" id="fav"><i></i><b></b><u></u></span>
+            <span class="who"><em id="fbRank"></em><strong id="fbName"></strong></span>
+            <span class="badge" id="fbBadge"><i></i><span></span></span>
+            <button class="x" id="fbClose" aria-label="말풍선 닫기">✕</button>
+          </div>
+          <p class="zone"><i></i><span id="fbZone"></span></p>
+          <div class="row"><span class="lbl">하는 일</span><p class="val" id="fbTask"></p></div>
+          <div class="row"><span class="lbl n">다음</span><p class="val" id="fbNext"></p></div>
+          <span class="tail" id="ftail"></span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -353,6 +392,7 @@
     <div class="chips" id="filters" role="group" aria-label="상태 필터"></div>
     <div class="chips" id="people" role="group" aria-label="직원 선택"></div>
     <div class="chips" id="shopChips" role="group" aria-label="매장 살펴보기"></div>
+    <div class="chips" id="fieldChips" role="group" aria-label="현장 살펴보기"></div>
   </nav>
 
   <p class="note" id="note"><span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 직원들의 업무 상태가 바뀌면 사무실을 다시 만들어 달라고 하면 돼요.</span></p>
@@ -1850,6 +1890,10 @@ function loop(ts){
     updateSamo(dt);
     drawShop(now);
     if (shopSel) placeShopBubble();
+  } else if (activeSpace === 'field'){
+    updateField(dt);
+    drawField(now);
+    if (fieldSel) placeFieldBubble();
   } else {
     STAFF.forEach(function(s){ updateChar(s, dt); });
     draw(now);
@@ -3260,11 +3304,1421 @@ function resizeShop(){
   if (shopSel) placeShopBubble();
 }
 
+/* ==== FIELD SCENE START ==== */
+/* =========================================================
+   7.6 세 번째 공간: 천연가스발전소 비계 현장
+   ========================================================= */
+var fcv = document.getElementById('field');
+var fq = fcv.getContext('2d');
+var fScene = document.getElementById('sceneField');
+var fbg = document.createElement('canvas');   /* 뒤: 하늘·플랜트·지지대·대형 배관 */
+var fbgx = fbg.getContext('2d');
+var ffg = document.createElement('canvas');   /* 앞: 근경 비계·발판·난간·공구 */
+var ffgx = ffg.getContext('2d');
+var FS = 1;
+
+var FLD = {
+  hor: 340,
+  gas:  { y: 282, r: 7 },
+  pipe: { y: 300, r: 26 },
+  scaf: {
+    x0: 110, x1: 500, top: 196, base: 690,
+    posts: [116, 205, 296, 388, 484],
+    ledgers: [690, 580, 470, 400, 250, 196],
+    deckL: 580, deckU: 400,
+    gapA: 330, gapB: 378
+  },
+  vp: { x: 354, r: 18, flange: 500, flange2: 596 }
+};
+
+/* 반복 난수 (배경 텍스처용) */
+function fseed(n){
+  var s = n % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+/* ---------- 하늘 ---------- */
+function fSky(q){
+  var g = q.createLinearGradient(0, 0, 0, FLD.hor + 60);
+  g.addColorStop(0,    '#6c98b9');
+  g.addColorStop(0.40, '#94b7ce');
+  g.addColorStop(0.72, '#c2d5e0');
+  g.addColorStop(1,    '#dde5e4');
+  q.fillStyle = g; q.fillRect(0, 0, W, FLD.hor + 60);
+
+  /* 해 무리 */
+  var sg = q.createRadialGradient(742, 96, 8, 742, 96, 320);
+  sg.addColorStop(0,   'rgba(255,247,222,.92)');
+  sg.addColorStop(0.30,'rgba(255,238,201,.34)');
+  sg.addColorStop(1,   'rgba(255,238,201,0)');
+  q.fillStyle = sg; q.fillRect(400, 0, 500, 420);
+  circ(q, 742, 96, 34, 'rgba(255,250,232,.30)');
+  circ(q, 742, 96, 23, 'rgba(255,252,238,.92)');
+}
+
+function fCloud(q, cx, cy, sc, a){
+  q.save(); q.globalAlpha = a;
+  ell(q, cx, cy, 60*sc, 16*sc, '#ffffff');
+  ell(q, cx - 32*sc, cy + 4*sc, 30*sc, 12*sc, '#ffffff');
+  ell(q, cx + 36*sc, cy + 5*sc, 26*sc, 11*sc, '#ffffff');
+  ell(q, cx + 4*sc, cy - 12*sc, 32*sc, 15*sc, '#ffffff');
+  ell(q, cx - 18*sc, cy - 8*sc, 22*sc, 12*sc, '#ffffff');
+  q.restore();
+}
+
+function fClouds(q){
+  fCloud(q, 168, 92, 1.05, 0.50);
+  fCloud(q, 300, 140, 0.72, 0.34);
+  fCloud(q, 520, 74, 0.86, 0.42);
+  fCloud(q, 636, 168, 0.62, 0.26);
+  fCloud(q, 86, 196, 0.68, 0.22);
+  fCloud(q, 880, 152, 0.58, 0.24);
+}
+
+/* ---------- 굴뚝(연돌) ---------- */
+function fStack(q, cx, baseY, topY, wTop, wBase){
+  function path(){
+    q.beginPath();
+    q.moveTo(cx - wBase/2, baseY);
+    q.lineTo(cx - wTop/2, topY);
+    q.lineTo(cx + wTop/2, topY);
+    q.lineTo(cx + wBase/2, baseY);
+    q.closePath();
+  }
+  var g = q.createLinearGradient(cx - wBase/2, 0, cx + wBase/2, 0);
+  g.addColorStop(0,    '#909ca5');
+  g.addColorStop(0.22, '#dbe2e7');
+  g.addColorStop(0.44, '#c2ccd3');
+  g.addColorStop(0.74, '#96a2ab');
+  g.addColorStop(1,    '#7c8892');
+  path(); q.fillStyle = g; q.fill();
+
+  q.save(); path(); q.clip();
+  for (var y = topY + 30; y < baseY; y += 48){
+    q.fillStyle = 'rgba(255,255,255,.30)'; q.fillRect(cx - wBase/2, y, wBase, 4);
+    q.fillStyle = 'rgba(84,96,106,.16)';   q.fillRect(cx - wBase/2, y + 4, wBase, 2);
+  }
+  var gg = q.createLinearGradient(0, baseY - 130, 0, baseY);
+  gg.addColorStop(0, 'rgba(72,86,98,0)'); gg.addColorStop(1, 'rgba(72,86,98,.30)');
+  q.fillStyle = gg; q.fillRect(cx - wBase/2, baseY - 130, wBase, 130);
+  q.restore();
+
+  /* 연돌 상단 */
+  ell(q, cx, topY, wTop/2, wTop * 0.17, '#5c6a74');
+  ell(q, cx, topY, wTop/2 - 2.4, wTop * 0.12, '#3a454d');
+}
+
+/* ---------- 발전소 건물 · 크레인 ---------- */
+function fPlant(q){
+  /* 헤이즈 */
+  var hz = q.createLinearGradient(0, 160, 0, FLD.hor);
+  hz.addColorStop(0,   'rgba(218,231,239,0)');
+  hz.addColorStop(1,   'rgba(218,231,239,.55)');
+  q.fillStyle = hz; q.fillRect(0, 160, W, FLD.hor - 160);
+
+  /* 터빈동 (왼쪽) */
+  frr(q, 8, 234, 292, FLD.hor - 234, 3, '#a2b6c4');
+  frr(q, 4, 227, 300, 9, 2, '#879baa');
+  q.save(); q.globalAlpha = .45; q.strokeStyle = '#8ba0ae'; q.lineWidth = 1;
+  for (var x = 22; x < 292; x += 15){ q.beginPath(); q.moveTo(x, 250); q.lineTo(x, FLD.hor - 6); q.stroke(); }
+  q.restore();
+  frr(q, 16, 250, 268, 6, 2, 'rgba(126,146,160,.55)');
+  frr(q, 16, 292, 268, 4, 2, 'rgba(126,146,160,.35)');
+  /* 작은 창 */
+  q.fillStyle = 'rgba(96,118,134,.45)';
+  for (var wx = 34; wx < 276; wx += 34){ q.beginPath(); q.rect(wx, 268, 14, 9); q.fill(); }
+
+  /* 보일러동 (가운데 · 가장 큼) */
+  frr(q, 478, 190, 196, FLD.hor - 190, 3, '#93a9b9');
+  frr(q, 474, 183, 204, 9, 2, '#7b91a1');
+  q.save(); q.strokeStyle = 'rgba(120,140,154,.55)'; q.lineWidth = 1;
+  for (var bx = 492; bx < 668; bx += 22){ q.beginPath(); q.moveTo(bx, 200); q.lineTo(bx, FLD.hor - 6); q.stroke(); }
+  q.restore();
+  /* 옥상 설비 */
+  frr(q, 500, 168, 40, 18, 2, '#93a7b5');
+  frr(q, 556, 176, 26, 10, 2, '#8b9fad');
+  frr(q, 604, 164, 34, 22, 2, '#93a7b5');
+  frr(q, 496, 160, 48, 9, 2, '#8398a6');
+
+  /* 작은 보조동 (중간) */
+  frr(q, 316, 214, 148, FLD.hor - 214, 3, '#9cb0bf');
+  frr(q, 312, 208, 156, 8, 2, '#879bab');
+  q.fillStyle = 'rgba(96,118,134,.32)';
+  for (var sx = 330; sx < 452; sx += 26){ q.beginPath(); q.rect(sx, 236, 12, 8); q.fill(); }
+
+  /* 우측 스위치야드동 */
+  frr(q, 700, 246, 190, FLD.hor - 246, 3, '#a6bac6');
+  frr(q, 696, 240, 198, 8, 2, '#8fa3b3');
+  q.fillStyle = 'rgba(96,118,134,.28)';
+  for (var ux = 716; ux < 876; ux += 30){ q.beginPath(); q.rect(ux, 264, 16, 10); q.fill(); }
+
+  /* 연돌 2기 */
+  fStack(q, 566, FLD.hor, 92, 32, 40);
+  fStack(q, 614, FLD.hor, 172, 22, 28);
+
+  /* 크레인 실루엣 (오른쪽) */
+  q.save();
+  q.strokeStyle = 'rgba(108,124,136,.85)';
+  q.lineWidth = 1.6;
+  /* 붐대 */
+  var b0 = { x: 800, y: 312 }, b1 = { x: 676, y: 126 };
+  q.beginPath(); q.moveTo(b0.x, b0.y); q.lineTo(b1.x, b1.y); q.stroke();
+  q.beginPath(); q.moveTo(b0.x, b0.y - 16); q.lineTo(b1.x + 6, b1.y + 16); q.stroke();
+  /* 격자 */
+  var n = 16;
+  for (var i = 0; i < n; i++){
+    var k1 = i / n, k2 = (i + 1) / n;
+    q.beginPath();
+    q.moveTo(lerp(b0.x, b1.x, k1), lerp(b0.y, b1.y, k1));
+    q.lineTo(lerp(b0.x, b1.x - 6, k2), lerp(b0.y - 16, b1.y + 16, k2));
+    q.stroke();
+  }
+  /* 마스트 · 기체 */
+  frr(q, 792, 300, 16, 42, 2, 'rgba(108,124,136,.9)');
+  frr(q, 762, 322, 76, 20, 3, 'rgba(96,112,124,.9)');
+  /* 훅 */
+  q.strokeStyle = 'rgba(90,104,116,.8)'; q.lineWidth = 1.1;
+  q.beginPath(); q.moveTo(b1.x + 2, b1.y + 4); q.lineTo(b1.x + 2, b1.y + 74); q.stroke();
+  frr(q, b1.x - 5, b1.y + 74, 14, 9, 2, 'rgba(96,112,124,.9)');
+  q.restore();
+
+  /* 철망 울타리 */
+  q.save(); q.globalAlpha = .42;
+  q.strokeStyle = '#8fa3b1'; q.lineWidth = 1;
+  q.beginPath(); q.moveTo(470, 322); q.lineTo(900, 322); q.stroke();
+  q.beginPath(); q.moveTo(470, 334); q.lineTo(900, 334); q.stroke();
+  for (var fx = 474; fx < 900; fx += 24){
+    q.beginPath(); q.moveTo(fx, 316); q.lineTo(fx, 340); q.stroke();
+  }
+  q.globalAlpha = .18;
+  for (var fx2 = 474; fx2 < 900; fx2 += 6){
+    q.beginPath(); q.moveTo(fx2, 322); q.lineTo(fx2 + 4, 334); q.stroke();
+  }
+  q.restore();
+}
+
+/* ---------- 마당 ---------- */
+function fGround(q){
+  var g = q.createLinearGradient(0, FLD.hor, 0, H);
+  g.addColorStop(0,    '#c9c7ba');
+  g.addColorStop(0.22, '#bfbdb0');
+  g.addColorStop(0.55, '#adaba0');
+  g.addColorStop(0.80, '#9d9b90');
+  g.addColorStop(1,    '#8f8d83');
+  q.fillStyle = g; q.fillRect(0, FLD.hor, W, H - FLD.hor);
+
+  /* 콘크리트 슬래브 이음 (원근) */
+  var rows = [360, 380, 404, 434, 472, 518, 574, 642, 718];
+  q.lineWidth = 1.2;
+  for (var i = 0; i < rows.length; i++){
+    q.strokeStyle = 'rgba(255,255,255,.20)';
+    q.beginPath(); q.moveTo(0, rows[i]); q.lineTo(W, rows[i]); q.stroke();
+    q.strokeStyle = 'rgba(104,108,102,.18)';
+    q.beginPath(); q.moveTo(0, rows[i] + 1.6); q.lineTo(W, rows[i] + 1.6); q.stroke();
+  }
+  /* 소실점으로 모이는 세로 이음 */
+  var vpx = 450, vpy = 316;
+  q.strokeStyle = 'rgba(100,104,98,.22)';
+  for (var bx = -460; bx <= 1400; bx += 138){
+    var x0 = vpx + (bx - vpx) * (350 - vpy) / (700 - vpy);
+    q.beginPath(); q.moveTo(x0, 350); q.lineTo(bx, 700); q.stroke();
+  }
+  /* 먼 곳은 옅게 */
+  var fade = q.createLinearGradient(0, FLD.hor, 0, 470);
+  fade.addColorStop(0, 'rgba(206,212,206,.85)');
+  fade.addColorStop(1, 'rgba(206,212,206,0)');
+  q.fillStyle = fade; q.fillRect(0, FLD.hor, W, 470 - FLD.hor);
+  /* 바닥 얼룩 */
+  q.save();
+  var blot = fseed(19);
+  for (var b2 = 0; b2 < 26; b2++){
+    var bx2 = blot() * W, by2 = FLD.hor + blot() * (H - FLD.hor);
+    var br = 20 + blot() * 70;
+    q.globalAlpha = 0.03 + blot() * 0.05;
+    q.fillStyle = blot() > 0.5 ? '#6f746e' : '#e9ece6';
+    ell(q, bx2, by2, br, br * 0.30);
+  }
+  q.restore();
+
+  /* 자갈 · 얼룩 */
+  var rn = fseed(31);
+  q.save();
+  for (var k = 0; k < 460; k++){
+    var px = rn() * W;
+    var py = FLD.hor + rn() * (H - FLD.hor);
+    var a = 0.05 + rn() * 0.10;
+    q.globalAlpha = a;
+    q.fillStyle = rn() > 0.5 ? '#7f847e' : '#f2f3ef';
+    circ(q, px, py, 0.8 + rn() * 1.8);
+  }
+  q.restore();
+
+  /* 벽 그늘 */
+  var sh = q.createLinearGradient(0, FLD.hor, 0, FLD.hor + 26);
+  sh.addColorStop(0, 'rgba(84,92,96,.30)');
+  sh.addColorStop(1, 'rgba(84,92,96,0)');
+  q.fillStyle = sh; q.fillRect(0, FLD.hor, W, 26);
+
+  /* 노란 안전 통행선 */
+  q.save();
+  q.globalAlpha = .5;
+  frr(q, -10, 626, W + 20, 13, 2, '#d8b23c');
+  q.globalAlpha = .28;
+  frr(q, -10, 629.5, W + 20, 3, 1.5, '#fff3c4');
+  q.restore();
+}
+
+
+/* ---------- 야적장 소품 (중경) ---------- */
+function fYardStuff(q){
+  /* 자재 받침대 위 비계관 */
+  var bx = 596, by = 508;
+  q.save();
+  /* 받침대 */
+  frr(q, bx, by + 12, 9, 46, 2, '#a8895c');
+  frr(q, bx + 176, by + 12, 9, 46, 2, '#a8895c');
+  frr(q, bx + 6, by + 22, 176, 5, 1.6, '#b89463');
+  /* 관 3단 */
+  var rowsP = [[by + 8, 7], [by - 6, 7], [by + 8 - 22, 7]];
+  var lay = [[bx + 8, by + 2, 6], [bx + 8, by - 12, 6], [bx + 8, by - 5, 6]];
+  for (var i = 0; i < lay.length; i++){
+    var yy = lay[i][1], rr2 = lay[i][2];
+    var g = q.createLinearGradient(0, yy - rr2, 0, yy + rr2);
+    g.addColorStop(0, '#e2e8ec'); g.addColorStop(0.5, '#a4aeb6'); g.addColorStop(1, '#707a82');
+    q.fillStyle = g; q.fillRect(bx + 8, yy - rr2, 168, rr2 * 2);
+    ell(q, bx + 176, yy, rr2, rr2, '#8b959d');
+    ell(q, bx + 176, yy, rr2 * 0.55, rr2 * 0.55, '#5f6870');
+  }
+  q.restore();
+
+  /* 드럼통 2개 */
+  function drum(cx, cy, col, lab){
+    var g = q.createLinearGradient(cx - 16, 0, cx + 16, 0);
+    g.addColorStop(0, '#6f7a80'); g.addColorStop(0.3, col); g.addColorStop(0.66, col); g.addColorStop(1, '#5d686e');
+    frr(q, cx - 16, cy - 44, 32, 44, 5, col);
+    q.fillStyle = g; frr(q, cx - 15, cy - 43, 30, 42, 4, col);
+    q.fillStyle = 'rgba(255,255,255,.22)';
+    q.fillRect(cx - 12, cy - 40, 4, 36);
+    q.fillStyle = 'rgba(40,44,48,.28)';
+    q.fillRect(cx - 16, cy - 31, 32, 3);
+    q.fillRect(cx - 16, cy - 16, 32, 3);
+    ell(q, cx, cy - 44, 16, 4.4, '#8b959d');
+    ell(q, cx, cy - 44, 12, 3, 'rgba(60,66,70,.55)');
+    q.fillStyle = 'rgba(255,255,255,.55)';
+    q.font = '700 7px "Pretendard","Noto Sans KR",sans-serif';
+    q.textAlign = 'center'; q.textBaseline = 'middle';
+    q.fillText(lab, cx, cy - 22);
+    q.textAlign = 'left';
+  }
+  drum(812, 556, '#3f6d8e', 'OIL');
+  drum(846, 566, '#a4553f', 'GAS');
+
+  /* 바닥에 깔린 호스 */
+  q.save();
+  q.strokeStyle = 'rgba(48,54,50,.55)'; q.lineWidth = 3;
+  q.beginPath();
+  q.moveTo(560, 646);
+  q.bezierCurveTo(600, 676, 640, 620, 592, 604);
+  q.stroke();
+  q.restore();
+
+  /* 자재 팔레트 */
+  q.save();
+  frr(q, 486, 616, 76, 10, 2, '#b08a52');
+  frr(q, 486, 606, 76, 9, 2, '#c6a068');
+  frr(q, 486, 596, 76, 9, 2, '#b8925b');
+  q.fillStyle = 'rgba(120,86,44,.35)';
+  for (var k = 0; k < 4; k++) q.fillRect(490 + k * 18, 596, 1.6, 30);
+  q.restore();
+}
+
+/* ---------- 배관 부품 ---------- */
+function fPipeH(q, x0, x1, y, r){
+  var g = q.createLinearGradient(0, y - r, 0, y + r);
+  g.addColorStop(0,    '#eef2f5');
+  g.addColorStop(0.16, '#d6dee4');
+  g.addColorStop(0.52, '#a8b2ba');
+  g.addColorStop(0.84, '#7a848c');
+  g.addColorStop(1,    '#5f6870');
+  q.fillStyle = g; q.fillRect(x0, y - r, x1 - x0, r * 2);
+  q.fillStyle = 'rgba(255,255,255,.38)'; q.fillRect(x0, y - r * 0.64, x1 - x0, r * 0.20);
+  q.fillStyle = 'rgba(255,255,255,.10)'; q.fillRect(x0, y + r * 0.54, x1 - x0, r * 0.16);
+  q.fillStyle = 'rgba(255,255,255,.06)'; q.fillRect(x0, y - r, x1 - x0, r * 0.30);
+}
+
+function fPipeV(q, x, y0, y1, r){
+  var g = q.createLinearGradient(x - r, 0, x + r, 0);
+  g.addColorStop(0,    '#78828a');
+  g.addColorStop(0.24, '#d4dce2');
+  g.addColorStop(0.46, '#b6c0c8');
+  g.addColorStop(0.78, '#8b959d');
+  g.addColorStop(1,    '#5f6870');
+  q.fillStyle = g; q.fillRect(x - r, y0, r * 2, y1 - y0);
+  q.fillStyle = 'rgba(255,255,255,.34)'; q.fillRect(x - r * 0.62, y0, r * 0.20, y1 - y0);
+  q.fillStyle = 'rgba(0,0,0,.12)';       q.fillRect(x + r * 0.66, y0, r * 0.20, y1 - y0);
+}
+
+function fFlangeH(q, x, y, r){
+  var w = 13, h = r * 2 + 8;
+  var g = q.createLinearGradient(x - w/2, 0, x + w/2, 0);
+  g.addColorStop(0,    '#7c868e');
+  g.addColorStop(0.32, '#dde4e8');
+  g.addColorStop(0.68, '#b0bac2');
+  g.addColorStop(1,    '#6f7981');
+  q.fillStyle = g;
+  frr(q, x - w/2, y - h/2, w, h, 2.2, '#8b959d');
+  /* 볼트 6개 */
+  var ys = [-h/2 + 3.6, -h * 0.18, h * 0.18, h/2 - 3.6];
+  for (var i = 0; i < ys.length; i++){
+    circ(q, x - 2.2, y + ys[i], 1.5, '#5e6870');
+    circ(q, x + 2.2, y + ys[i], 1.5, '#6b757d');
+    circ(q, x - 2.5, y + ys[i] - 0.5, 0.6, 'rgba(255,255,255,.55)');
+  }
+}
+
+function fFlangeV(q, x, y, r){
+  var w = r * 2 + 8, h = 13;
+  var g = q.createLinearGradient(0, y - h/2, 0, y + h/2);
+  g.addColorStop(0,    '#e2e8ec');
+  g.addColorStop(0.55, '#b4bec6');
+  g.addColorStop(1,    '#7b858d');
+  q.fillStyle = g;
+  frr(q, x - w/2, y - h/2, w, h, 2.2, '#8b959d');
+  var xs = [-w/2 + 3.6, -w * 0.18, w * 0.18, w/2 - 3.6];
+  for (var i = 0; i < xs.length; i++){
+    circ(q, x + xs[i], y - 2.2, 1.5, '#5e6870');
+    circ(q, x + xs[i], y + 2.2, 1.5, '#6b757d');
+  }
+}
+
+/* 배관 지지대 */
+function fPipeSaddle(q, x, y, r){
+  var gy = 418;
+  q.save();
+  /* 콘크리트 기초 */
+  frr(q, x - 27, gy, 54, 15, 2, '#b3b7b1');
+  frr(q, x - 27, gy, 54, 3.5, 1.4, 'rgba(255,255,255,.42)');
+  q.fillStyle = 'rgba(74,78,74,.20)'; q.fillRect(x - 27, gy + 10, 54, 5);
+  /* 강재 기둥 */
+  frr(q, x - 14, y + r - 3, 8, gy - (y + r) + 3, 1.8, '#98a2aa');
+  frr(q, x + 6,  y + r - 3, 8, gy - (y + r) + 3, 1.8, '#8b959d');
+  /* 가로대 · 가새 */
+  frr(q, x - 14, gy - 34, 28, 5, 1.4, '#8b959d');
+  q.strokeStyle = '#98a2aa'; q.lineWidth = 2.6;
+  q.beginPath(); q.moveTo(x - 10, y + r + 26); q.lineTo(x + 10, gy - 34); q.stroke();
+  /* 안장 받침 */
+  frr(q, x - 21, y + r - 7, 42, 9, 2, '#7f8991');
+  frr(q, x - 21, y + r - 7, 42, 2.4, 1, 'rgba(255,255,255,.35)');
+  q.restore();
+}
+
+/* ---------- 대형 배관 헤더 ---------- */
+function fHeader(q){
+  var y = FLD.pipe.y, r = FLD.pipe.r;
+
+  fPipeSaddle(q, 62, y, r);
+  fPipeSaddle(q, 654, y, r);
+  fPipeSaddle(q, 866, y, r);
+
+  fPipeH(q, -30, 930, y, r);
+
+  /* 플랜지 · 밸브 */
+  fFlangeH(q, 168, y, r);
+  fFlangeH(q, 268, y, r);
+  fFlangeH(q, 470, y, r);
+  fFlangeH(q, 742, y, r);
+  fFlangeH(q, 872, y, r);
+
+  /* 게이트 밸브 (오른쪽) */
+  fGateValve(q, 690, y, r);
+}
+
+function fGateValve(q, x, y, r){
+  /* 몸체 */
+  var g = q.createLinearGradient(0, y - r - 12, 0, y + r + 12);
+  g.addColorStop(0,    '#dde4e8');
+  g.addColorStop(0.45, '#b0bac2');
+  g.addColorStop(1,    '#7d878f');
+  frr(q, x - 26, y - r - 12, 52, (r + 12) * 2, 9, '#9aa4ac');
+  q.fillStyle = g; frr(q, x - 24, y - r - 10, 48, (r + 10) * 2, 8, '#9aa4ac');
+  /* 보닛 · 스템 · 핸들 */
+  frr(q, x - 12, y - r - 34, 24, 24, 4, '#9aa4ac');
+  frr(q, x - 3, y - r - 58, 6, 26, 2, '#8b959d');
+  q.save();
+  q.strokeStyle = '#5f6b6a'; q.lineWidth = 3.4;
+  q.beginPath(); q.ellipse(x, y - r - 60, 17, 7, 0, 0, TAU); q.stroke();
+  q.lineWidth = 2.4;
+  for (var i = 0; i < 3; i++){
+    var a = i * Math.PI / 3;
+    q.beginPath();
+    q.moveTo(x - Math.cos(a) * 15, y - r - 60 - Math.sin(a) * 6);
+    q.lineTo(x + Math.cos(a) * 15, y - r - 60 + Math.sin(a) * 6);
+    q.stroke();
+  }
+  circ(q, x, y - r - 60, 2.6, '#4a5554');
+  q.restore();
+}
+
+/* ---------- 노란 가스 배관 ---------- */
+function fGasLine(q){
+  var y = FLD.gas.y, r = FLD.gas.r;
+
+  /* 행어 지지 */
+  q.save();
+  q.strokeStyle = 'rgba(120,132,142,.7)'; q.lineWidth = 2;
+  for (var hx = 120; hx < 900; hx += 176){
+    q.beginPath(); q.moveTo(hx, y - r); q.lineTo(hx, y - r - 16); q.stroke();
+    q.beginPath(); q.moveTo(hx - 6, y - r - 16); q.lineTo(hx + 6, y - r - 16); q.stroke();
+  }
+  q.restore();
+
+  var g = q.createLinearGradient(0, y - r, 0, y + r);
+  g.addColorStop(0,    '#f7d878');
+  g.addColorStop(0.30, '#e8bf40');
+  g.addColorStop(0.70, '#d3a72c');
+  g.addColorStop(1,    '#a8841f');
+  q.fillStyle = g; q.fillRect(-20, y - r, W + 40, r * 2);
+  q.fillStyle = 'rgba(255,255,255,.34)'; q.fillRect(-20, y - r * 0.66, W + 40, r * 0.26);
+
+  /* 위험 표시(흑색 사선) */
+  function chevron(cx){
+    q.save();
+    q.fillStyle = 'rgba(40,36,30,.82)';
+    q.fillRect(cx - 9, y - r + 1, 18, r * 2 - 2);
+    q.fillStyle = 'rgba(232,191,64,.95)';
+    q.beginPath();
+    q.moveTo(cx - 7, y + r); q.lineTo(cx - 1, y - r); q.lineTo(cx + 3, y - r); q.lineTo(cx - 3, y + r);
+    q.closePath(); q.fill();
+    q.restore();
+  }
+  chevron(214); chevron(492); chevron(766);
+
+  /* 밸브 */
+  fFlangeH(q, 300, y, r);
+  q.save();
+  frr(q, 586, y - r - 15, 26, r * 2 + 30, 6, '#b3a04a');
+  frr(q, 592, y - r - 26, 14, 12, 3, '#8d7d34');
+  q.strokeStyle = '#5f6b6a'; q.lineWidth = 2.4;
+  q.beginPath(); q.ellipse(599, y - r - 29, 11, 4.6, 0, 0, TAU); q.stroke();
+  q.restore();
+
+  /* 'GAS' 명판 */
+  frr(q, 654, y - 30, 46, 17, 3, '#f4f1e6');
+  q.fillStyle = '#4d4a40';
+  q.font = '800 10px "Pretendard","Noto Sans KR",sans-serif';
+  q.textAlign = 'center'; q.textBaseline = 'middle';
+  q.fillText('GAS', 677, y - 21.5);
+  q.textAlign = 'left';
+}
+
+/* ---------- 지상으로 내려오는 분기관 ---------- */
+function fBranch(q){
+  var vx = FLD.vp.x, vr = FLD.vp.r;
+
+  /* 헤더에서 내려오는 분기관 */
+  fPipeV(q, vx, FLD.pipe.y - FLD.pipe.r, 690, vr);
+  /* 티 연결부 (엘보) */
+  q.save();
+  var tg = q.createLinearGradient(0, FLD.pipe.y + FLD.pipe.r - 4, 0, FLD.pipe.y + FLD.pipe.r + 22);
+  tg.addColorStop(0, '#c6cfd6'); tg.addColorStop(1, '#8b959d');
+  frr(q, vx - vr - 7, FLD.pipe.y + FLD.pipe.r - 6, (vr + 7) * 2, 30, 8, '#9aa4ac');
+  q.fillStyle = tg;
+  frr(q, vx - vr - 5, FLD.pipe.y + FLD.pipe.r - 4, (vr + 5) * 2, 26, 7, '#9aa4ac');
+  q.restore();
+
+  /* 볼트 조임 플랜지 2곳 */
+  fFlangeV(q, vx, FLD.vp.flange, vr);
+  fFlangeV(q, vx, FLD.vp.flange2, vr);
+
+  /* 비계 클램프 (분기관 ↔ 띠장) */
+  q.save();
+  frr(q, vx - vr - 4, 470 - 5, (vr + 4) * 2, 10, 3, '#6b757d');
+  frr(q, vx - vr - 6, 470 - 3, 5, 6, 1.6, '#5a636b');
+  frr(q, vx + vr + 1, 470 - 3, 5, 6, 1.6, '#5a636b');
+  q.restore();
+
+  /* 바닥 플랜지 */
+  frr(q, vx - 30, 676, 60, 9, 2, '#8b959d');
+  frr(q, vx - 35, 684, 70, 7, 2, '#9aa4ac');
+  frr(q, vx - 35, 684, 70, 2, 1, 'rgba(255,255,255,.35)');
+}
+
+/* ---------- 비계 (뒤쪽 골조) ---------- */
+function fScafBack(q){
+  var S = FLD.scaf;
+  var post = S.posts;
+  var led = S.ledgers;
+
+  /* 그림자 */
+  q.save(); q.globalAlpha = .20; q.fillStyle = '#3a3f3c';
+  ell(q, (S.x0 + S.x1) / 2, 692, (S.x1 - S.x0) / 2 + 6, 9); q.restore();
+
+  /* 수직관 */
+  for (var i = 0; i < post.length; i++){
+    var px = post[i];
+    q.strokeStyle = '#96a0a8'; q.lineWidth = 6;
+    q.beginPath(); q.moveTo(px, S.top); q.lineTo(px, S.base); q.stroke();
+    q.strokeStyle = 'rgba(255,255,255,.55)'; q.lineWidth = 1.6;
+    q.beginPath(); q.moveTo(px - 1.7, S.top + 2); q.lineTo(px - 1.7, S.base - 2); q.stroke();
+    q.strokeStyle = 'rgba(70,80,88,.35)'; q.lineWidth = 1.2;
+    q.beginPath(); q.moveTo(px + 2.1, S.top + 2); q.lineTo(px + 2.1, S.base - 2); q.stroke();
+    /* 밑판 */
+    frr(q, px - 8, S.base - 3, 16, 5, 1.6, '#7d878f');
+    frr(q, px - 10, S.base + 2, 20, 5, 1.6, '#6d777f');
+  }
+
+  /* 수평관 */
+  for (var j = 0; j < led.length; j++){
+    var ly = led[j];
+    q.strokeStyle = '#9aa4ac'; q.lineWidth = 4.6;
+    q.beginPath(); q.moveTo(S.x0 + 6, ly); q.lineTo(S.x1 - 6, ly); q.stroke();
+    q.strokeStyle = 'rgba(255,255,255,.5)'; q.lineWidth = 1.3;
+    q.beginPath(); q.moveTo(S.x0 + 6, ly - 1.2); q.lineTo(S.x1 - 6, ly - 1.2); q.stroke();
+    q.strokeStyle = 'rgba(70,80,88,.28)'; q.lineWidth = 1;
+    q.beginPath(); q.moveTo(S.x0 + 6, ly + 1.6); q.lineTo(S.x1 - 6, ly + 1.6); q.stroke();
+  }
+
+  /* 클램프(연결부) */
+  for (var a = 0; a < post.length; a++){
+    for (var b = 0; b < led.length; b++){
+      var cx = post[a], cy = led[b];
+      frr(q, cx - 5, cy - 6.5, 10, 13, 2.6, '#6b757d');
+      frr(q, cx - 3.6, cy - 5, 7.2, 10, 2, '#8b959d');
+      circ(q, cx, cy - 3.4, 1.3, '#5a636b');
+      circ(q, cx, cy + 3.4, 1.3, '#5a636b');
+    }
+  }
+
+  /* 가새 (X) */
+  q.save();
+  q.strokeStyle = 'rgba(150,160,168,.85)'; q.lineWidth = 3.4;
+  var braces = [[0, 1], [1, 2], [3, 4]];
+  for (var k = 0; k < braces.length; k++){
+    var c0 = post[braces[k][0]], c1 = post[braces[k][1]];
+    for (var m = 0; m < led.length - 1; m++){
+      if (led[m] === 580) continue;    /* 발판 구간은 비움 */
+      var yTop = led[m + 1], yBot = led[m];
+      q.beginPath(); q.moveTo(c0 + 6, yBot - 5); q.lineTo(c1 - 6, yTop + 5); q.stroke();
+      q.beginPath(); q.moveTo(c1 - 6, yBot - 5); q.lineTo(c0 + 6, yTop + 5); q.stroke();
+    }
+  }
+  q.restore();
+
+  /* 사다리 */
+  q.save();
+  var lx = 150;
+  q.strokeStyle = '#9aa4ac'; q.lineWidth = 3.4;
+  q.beginPath(); q.moveTo(lx - 9, 690); q.lineTo(lx - 9, 400); q.stroke();
+  q.beginPath(); q.moveTo(lx + 9, 690); q.lineTo(lx + 9, 400); q.stroke();
+  q.strokeStyle = 'rgba(210,218,224,.95)'; q.lineWidth = 2.6;
+  for (var ry = 680; ry > 404; ry -= 18){
+    q.beginPath(); q.moveTo(lx - 9, ry); q.lineTo(lx + 9, ry); q.stroke();
+  }
+  q.restore();
+
+  /* 윗단 발판 */
+  var uy = S.deckU;
+  q.save();
+  q.fillStyle = 'rgba(60,52,40,.22)';
+  q.fillRect(S.x0 + 8, uy + 10, S.x1 - S.x0 - 16, 5);
+  q.restore();
+  for (var px2 = S.x0 + 12; px2 < S.x1 - 10; px2 += 26){
+    frr(q, px2, uy - 11, 26, 11, 1.4, (px2 / 26) % 2 ? '#c6a068' : '#b8925b');
+    frr(q, px2, uy - 11, 26, 2.4, 1, 'rgba(255,240,210,.35)');
+  }
+  /* 윗단 난간 */
+  q.strokeStyle = '#c9a15f'; q.lineWidth = 4;
+  q.beginPath(); q.moveTo(S.x0 + 6, uy - 48); q.lineTo(S.x1 - 6, uy - 48); q.stroke();
+  q.lineWidth = 3; q.strokeStyle = 'rgba(201,161,95,.85)';
+  q.beginPath(); q.moveTo(S.x0 + 6, uy - 26); q.lineTo(S.x1 - 6, uy - 26); q.stroke();
+  q.fillStyle = '#b8925b';
+  for (var rp = 0; rp < post.length; rp++){
+    frr(q, post[rp] - 2.4, uy - 50, 4.8, 40, 1.6, '#b8925b');
+  }
+}
+
+/* 비계 안전 표지 */
+function fScafTag(q){
+  var S = FLD.scaf;
+  q.save();
+  /* 안전 표지판 (으뜸 난간에 매다는 판) */
+  frr(q, 404, 424, 62, 26, 3, '#f7f1e2');
+  frr(q, 407, 427, 56, 20, 2, '#f2c53c');
+  q.fillStyle = '#2c2a26';
+  q.font = '800 10.5px "Pretendard","Noto Sans KR",sans-serif';
+  q.textAlign = 'center'; q.textBaseline = 'middle';
+  q.fillText('안전제일', 435, 438);
+  q.textAlign = 'left';
+  q.strokeStyle = '#6b757d'; q.lineWidth = 1.2;
+  q.beginPath(); q.moveTo(412, 424); q.lineTo(412, 400); q.stroke();
+  q.beginPath(); q.moveTo(458, 424); q.lineTo(458, 400); q.stroke();
+  q.restore();
+}
+
+/* ---------- 비계 (앞쪽 · 발판과 난간) ---------- */
+function fScafFront(q){
+  var S = FLD.scaf;
+  var dy = S.deckL;
+  var gaps = [[S.x0 + 6, S.gapA], [S.gapB, S.x1 - 6]];
+
+  /* 발판 아래 그늘 */
+  q.save(); q.globalAlpha = .22; q.fillStyle = '#3a3630';
+  q.fillRect(S.x0 + 6, dy + 10, S.gapA - S.x0 - 6, 4);
+  q.fillRect(S.gapB, dy + 10, S.x1 - S.gapB - 6, 4);
+  q.restore();
+
+  /* 발판 */
+  for (var g = 0; g < gaps.length; g++){
+    for (var x = gaps[g][0]; x < gaps[g][1]; x += 27){
+      var w = Math.min(27, gaps[g][1] - x);
+      frr(q, x, dy - 11, w, 11, 1.2, ((x / 27) | 0) % 2 ? '#c6a068' : '#bb945c');
+      frr(q, x, dy - 11, w, 2.2, 1, 'rgba(255,242,214,.30)');
+      q.fillStyle = 'rgba(120,86,44,.35)';
+      q.fillRect(x + w - 1, dy - 10, 1, 9);
+    }
+    /* 걸침쇠 */
+    frr(q, gaps[g][0] - 2, dy - 13, 4, 4, 1, '#7d878f');
+    frr(q, gaps[g][1] - 2, dy - 13, 4, 4, 1, '#7d878f');
+  }
+
+  /* 걸터판(발끝막이) */
+  for (var g2 = 0; g2 < gaps.length; g2++){
+    frr(q, gaps[g2][0], dy - 25, gaps[g2][1] - gaps[g2][0], 9, 1.6, '#d8b47a');
+    frr(q, gaps[g2][0], dy - 25, gaps[g2][1] - gaps[g2][0], 2.2, 1, 'rgba(255,248,226,.5)');
+  }
+
+  /* 난간 (작업 위치를 비워 둔 구간만) */
+  function rail(x0, x1){
+    q.fillStyle = '#c9a15f';
+    frr(q, x0 - 2.4, dy - 56, 4.8, 46, 1.6, '#c9a15f');
+    frr(q, x1 - 2.4, dy - 56, 4.8, 46, 1.6, '#c9a15f');
+    q.strokeStyle = '#c9a15f'; q.lineWidth = 4.4;
+    q.beginPath(); q.moveTo(x0, dy - 56); q.lineTo(x1, dy - 56); q.stroke();
+    q.lineWidth = 3; q.strokeStyle = 'rgba(201,161,95,.9)';
+    q.beginPath(); q.moveTo(x0, dy - 36); q.lineTo(x1, dy - 36); q.stroke();
+    frr(q, x0, dy - 56, x1 - x0, 2, 1, 'rgba(255,244,214,.45)');
+  }
+  rail(S.x0 + 8, 203);
+  rail(392, S.x1 - 10);
+
+  /* 띠장 걸이 */
+  q.strokeStyle = '#9aa4ac'; q.lineWidth = 3;
+  q.beginPath(); q.moveTo(S.x0 + 8, dy - 2); q.lineTo(S.x0 + 8, dy + 18); q.stroke();
+  q.beginPath(); q.moveTo(S.x1 - 8, dy - 2); q.lineTo(S.x1 - 8, dy + 18); q.stroke();
+}
+
+/* ---------- 근경 소품 ---------- */
+function fForeground(q){
+  /* 왼쪽: 비계관 묶음 */
+  q.save();
+  var pipes = [[0, 664, 5], [0, 673, 5], [0, 682, 5], [7, 668.5, 4.4], [7, 677.5, 4.4]];
+  for (var i = 0; i < pipes.length; i++){
+    var y = pipes[i][1], r = pipes[i][2];
+    var g = q.createLinearGradient(0, y - r, 0, y + r);
+    g.addColorStop(0, '#dfe5e9'); g.addColorStop(0.5, '#9aa4ac'); g.addColorStop(1, '#67717a');
+    q.fillStyle = g; q.fillRect(-14, y - r, 132, r * 2);
+    ell(q, 118, y, r, r, '#8b959d');
+  }
+  /* 나무판 */
+  q.save();
+  q.translate(96, 640); q.rotate(-0.28);
+  frr(q, 0, 0, 16, 96, 2, '#c09a63');
+  frr(q, 2, 0, 3, 96, 1, 'rgba(255,240,210,.4)');
+  q.restore();
+  q.restore();
+
+  /* 오른쪽: 공구함 · 호스 · 라바콘 */
+  /* 공구함 */
+  frr(q, 596, 636, 84, 56, 5, '#b8443a');
+  frr(q, 596, 636, 84, 8, 3, '#d2564a');
+  frr(q, 616, 628, 44, 9, 3, '#8f342c');
+  frr(q, 600, 664, 76, 3, 1, 'rgba(0,0,0,.18)');
+  q.fillStyle = 'rgba(255,255,255,.65)';
+  q.font = '800 9px "Pretendard","Noto Sans KR",sans-serif';
+  q.textAlign = 'center'; q.fillText('TOOL', 638, 654);
+  q.textAlign = 'left';
+
+  /* 호스 코일 */
+  q.save();
+  q.strokeStyle = '#3f4a46'; q.lineWidth = 3.2;
+  for (var c = 0; c < 3; c++){
+    q.beginPath(); q.ellipse(742, 668, 30 - c * 7, 11 - c * 2.6, 0, 0, TAU); q.stroke();
+  }
+  q.restore();
+
+  /* 라바콘 2개 */
+  function cone(cx, cy, h){
+    q.save();
+    q.fillStyle = 'rgba(40,40,36,.22)';
+    ell(q, cx, cy + 2, h * 0.42, h * 0.13);
+    q.fillStyle = '#e2701f';
+    q.beginPath();
+    q.moveTo(cx, cy - h); q.lineTo(cx + h * 0.34, cy); q.lineTo(cx - h * 0.34, cy);
+    q.closePath(); q.fill();
+    q.fillStyle = 'rgba(255,255,255,.85)';
+    q.beginPath();
+    q.moveTo(cx - h * 0.13, cy - h * 0.52); q.lineTo(cx + h * 0.13, cy - h * 0.52);
+    q.lineTo(cx + h * 0.17, cy - h * 0.36); q.lineTo(cx - h * 0.17, cy - h * 0.36);
+    q.closePath(); q.fill();
+    frr(q, cx - h * 0.42, cy, h * 0.84, h * 0.10, 2, '#c85f16');
+    q.restore();
+  }
+  cone(864, 690, 62);
+  cone(408, 676, 44);
+
+  /* 안전 테이프 (콘 ↔ 공구함) */
+  q.save();
+  q.strokeStyle = 'rgba(214,186,64,.85)'; q.lineWidth = 4;
+  q.beginPath();
+  q.moveTo(452, 652);
+  q.quadraticCurveTo(510, 668, 594, 648);
+  q.stroke();
+  q.strokeStyle = 'rgba(60,54,40,.35)'; q.lineWidth = 1.4;
+  q.beginPath();
+  q.moveTo(452, 652);
+  q.quadraticCurveTo(510, 668, 594, 648);
+  q.stroke();
+  q.restore();
+}
+
+/* ---------- 배경 · 앞 레이어 빌드 ---------- */
+function buildFieldBG(){
+  fbg.width = Math.max(1, Math.round(W * dpr * FS));
+  fbg.height = Math.max(1, Math.round(H * dpr * FS));
+  fbgx.setTransform(1, 0, 0, 1, 0, 0);
+  fbgx.clearRect(0, 0, fbg.width, fbg.height);
+  fbgx.setTransform(dpr * FS, 0, 0, dpr * FS, 0, 0);
+  fbgx.lineJoin = 'round'; fbgx.lineCap = 'round'; fbgx.textBaseline = 'middle';
+
+  fSky(fbgx);
+  fClouds(fbgx);
+  fPlant(fbgx);
+  fGround(fbgx);
+  fYardStuff(fbgx);
+  fHeader(fbgx);
+  fGasLine(fbgx);
+  fBranch(fbgx);
+  fScafBack(fbgx);
+  fScafTag(fbgx);
+
+  /* 비계가 마당에 드리우는 그늘 */
+  fbgx.save();
+  fbgx.globalAlpha = .13;
+  fbgx.fillStyle = '#3f443f';
+  fbgx.beginPath();
+  fbgx.moveTo(96, 696);
+  fbgx.lineTo(508, 696);
+  fbgx.lineTo(536, 676);
+  fbgx.lineTo(132, 676);
+  fbgx.closePath(); fbgx.fill();
+  fbgx.restore();
+}
+
+function buildFieldFG(){
+  ffg.width = Math.max(1, Math.round(W * dpr * FS));
+  ffg.height = Math.max(1, Math.round(H * dpr * FS));
+  ffgx.setTransform(1, 0, 0, 1, 0, 0);
+  ffgx.clearRect(0, 0, ffg.width, ffg.height);
+  ffgx.setTransform(dpr * FS, 0, 0, dpr * FS, 0, 0);
+  ffgx.lineJoin = 'round'; ffgx.lineCap = 'round'; ffgx.textBaseline = 'middle';
+
+  fScafFront(ffgx);
+  fForeground(ffgx);
+}
+
+/* =========================================================
+   현장 작업자 (본인 캐릭터)
+   ========================================================= */
+var FWC = {
+  helm:'#27a94c', helmD:'#17803a', helmL:'#63dd84',
+  shirt:'#2f63b5', shirtD:'#25508f',
+  vest:'#e9ef6a', vestD:'#c8d23c', refl:'#e3eaee',
+  pants:'#2b5aa0', pantsD:'#224a86',
+  boot:'#2c3037', bootD:'#1e2228',
+  skin:'#f1c8a3', hair:'#322a26',
+  belt:'#4c3a29', metal:'#c9d2da', strap:'#4b5560', glove:'#eef1f3'
+};
+
+var FW = {
+  x: 316, deckY: FLD.scaf.deckL,
+  t: 0, blink: 2.4, blinkAmt: 0,
+  phase: 'tighten', holdT: 8.4, walk: null,
+  speed: 54, face: 1,
+  homeX: 316, restX: 206,
+  handX: 336, handY: 502
+};
+
+function drawFieldFig(p){
+  var c = ctx;
+  var s = p.s || 1;
+  var x = p.x, y = p.y, t = p.t;
+  var pose = p.pose;
+  var walk = pose === 'walk';
+  var bob = walk ? Math.abs(Math.sin(t * 8)) * 2.3 * s : Math.sin(t * 1.8) * 1.0 * s;
+  var yb = y - bob;
+  var xo = (pose === 'tighten') ? 1.8 * s : 0;    /* 작업 시 살짝 앞으로 */
+  var vib = (pose === 'tighten') ? Math.sin(t * 34) * 1.1 * s : 0;
+
+  /* 그림자 */
+  c.save(); c.globalAlpha = .20; c.fillStyle = '#33322c';
+  ell(c, x, y + 2.5 * s, 21 * s, 5.6 * s); c.restore();
+
+  var hipY = yb - 50 * s;
+  var shoY = yb - 100 * s;
+  var headY = yb - 116 * s;
+  var swing = walk ? Math.sin(t * 8) : 0;
+  var legSwing = swing * 4.4 * s;
+
+  /* 안전고리 줄 (상단 띠장 클램프에 체결) */
+  var ancX = x - 21 * s, ancY = 470 - bob * 0.15;
+  c.save();
+  c.strokeStyle = '#c9a24a'; c.lineWidth = 2.4 * s; c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x - 12 * s, hipY + 1 * s);
+  c.quadraticCurveTo(x - 26 * s, hipY - 34 * s, ancX, ancY);
+  c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 0.8 * s;
+  c.beginPath();
+  c.moveTo(x - 13 * s, hipY + 1 * s);
+  c.quadraticCurveTo(x - 27 * s, hipY - 34 * s, ancX - 1, ancY);
+  c.stroke();
+  c.restore();
+  /* 카라비너 · 클램프 */
+  c.save();
+  c.strokeStyle = '#9aa4ac'; c.lineWidth = 2 * s;
+  c.beginPath(); c.arc(ancX, ancY, 4.2 * s, 0, TAU); c.stroke();
+  frr(c, ancX - 5 * s, ancY - 3 * s, 10 * s, 6 * s, 2 * s, '#6b757d');
+  c.restore();
+
+  /* 다리 */
+  limb(c, x - 6.4 * s, hipY, x - 6.4 * s + legSwing, yb - 11 * s, 10.4 * s, FWC.pants);
+  limb(c, x + 6.4 * s, hipY, x + 6.4 * s - legSwing, yb - 11 * s, 10.4 * s, FWC.pants);
+  /* 무릎 반사띠 */
+  c.save();
+  c.strokeStyle = 'rgba(226,234,238,.85)'; c.lineWidth = 2.2 * s; c.lineCap = 'butt';
+  c.beginPath(); c.moveTo(x - 11 * s + legSwing * 0.45, yb - 30 * s); c.lineTo(x - 2 * s + legSwing * 0.45, yb - 30 * s); c.stroke();
+  c.beginPath(); c.moveTo(x + 2 * s - legSwing * 0.45, yb - 30 * s); c.lineTo(x + 11 * s - legSwing * 0.45, yb - 30 * s); c.stroke();
+  c.restore();
+
+  /* 작업화 */
+  frr(c, x - 13 * s + legSwing, yb - 10 * s, 13 * s, 10 * s, 3.4 * s, FWC.boot);
+  frr(c, x + 0.4 * s - legSwing, yb - 10 * s, 13.4 * s, 10 * s, 3.4 * s, FWC.boot);
+  frr(c, x - 13 * s + legSwing, yb - 3 * s, 13 * s, 3 * s, 1.4 * s, FWC.bootD);
+  frr(c, x + 0.4 * s - legSwing, yb - 3 * s, 13.4 * s, 3 * s, 1.4 * s, FWC.bootD);
+
+  /* 몸통 (파란 작업복) */
+  frr(c, x - 16 * s + xo, shoY, 32 * s, hipY - shoY + 7 * s, 9 * s, FWC.shirt);
+  c.save(); c.globalAlpha = .16; c.fillStyle = '#0d2a55';
+  frr(c, x - 3 * s + xo, shoY + 4 * s, 6 * s, hipY - shoY, 3 * s, '#0d2a55');
+  c.restore();
+  /* 어깨 하이라이트 */
+  c.fillStyle = 'rgba(255,255,255,.18)';
+  frr(c, x - 14 * s + xo, shoY + 1.5 * s, 9 * s, 6 * s, 3 * s, 'rgba(255,255,255,.18)');
+
+  /* 작업 조끼 */
+  frr(c, x - 15.4 * s + xo, shoY + 2 * s, 12.2 * s, hipY - shoY - 6 * s, 4 * s, FWC.vest);
+  frr(c, x + 3.2 * s + xo, shoY + 2 * s, 12.2 * s, hipY - shoY - 6 * s, 4 * s, FWC.vest);
+  frr(c, x - 15.4 * s + xo, shoY + 0.6 * s, 30.8 * s, 6.4 * s, 3.2 * s, FWC.vestD);
+  /* 반사 띠 */
+  c.fillStyle = FWC.refl;
+  frr(c, x - 15.4 * s + xo, shoY + 17 * s, 30.8 * s, 4.4 * s, 1.4 * s, FWC.refl);
+  frr(c, x - 15.4 * s + xo, shoY + 30 * s, 30.8 * s, 3.2 * s, 1.2 * s, FWC.refl);
+  frr(c, x - 11.6 * s + xo, shoY + 6 * s, 3.4 * s, 44 * s, 1.2 * s, FWC.refl);
+  frr(c, x + 8.2 * s + xo, shoY + 6 * s, 3.4 * s, 44 * s, 1.2 * s, FWC.refl);
+
+  /* 안전벨트(하네스) */
+  c.save();
+  c.strokeStyle = FWC.strap; c.lineWidth = 3.4 * s; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x - 10 * s + xo, shoY + 2 * s); c.lineTo(x - 8 * s + xo, hipY - 6 * s); c.stroke();
+  c.beginPath(); c.moveTo(x + 10 * s + xo, shoY + 2 * s); c.lineTo(x + 8 * s + xo, hipY - 6 * s); c.stroke();
+  c.lineWidth = 2.4 * s;
+  c.beginPath(); c.moveTo(x - 9 * s + xo, shoY + 24 * s); c.lineTo(x + 9 * s + xo, shoY + 24 * s); c.stroke();
+  /* D링 */
+  c.strokeStyle = FWC.metal; c.lineWidth = 1.6 * s;
+  c.beginPath(); c.arc(x - 8.4 * s + xo, hipY - 12 * s, 3 * s, 0, TAU); c.stroke();
+  c.restore();
+
+  /* 공구벨트 */
+  frr(c, x - 16.4 * s + xo, hipY - 9 * s, 32.8 * s, 8.4 * s, 3 * s, FWC.belt);
+  frr(c, x - 3.2 * s + xo, hipY - 6.6 * s, 6.4 * s, 4.6 * s, 1.4 * s, FWC.metal);
+  frr(c, x - 16.4 * s + xo, hipY - 9 * s, 32.8 * s, 1.8 * s, 1, 'rgba(255,255,255,.16)');
+
+  /* 오른쪽 허리: 임팩렌치 */
+  c.save();
+  c.translate(x + 14 * s + xo, hipY + 1 * s);
+  c.rotate(0.14);
+  frr(c, -3.6 * s, 0, 7.2 * s, 14 * s, 2 * s, '#f0b421');
+  frr(c, -3.6 * s, 0, 7.2 * s, 3 * s, 1 * s, '#ffd15c');
+  frr(c, -2.4 * s, 13 * s, 4.8 * s, 7 * s, 1.4 * s, '#3b4046');
+  frr(c, -1.8 * s, -4.4 * s, 3.6 * s, 5 * s, 1 * s, '#c9d2da');
+  c.restore();
+
+  /* 왼쪽 허리: 렌치 · 절단기 · 가위 */
+  c.save();
+  var tools = [
+    { dx:-19.5, len:19, w:3.4, col:'#c2ccd4', ang:-0.30, tip:'#8b959d' },
+    { dx:-12.5, len:17, w:5.6, col:'#c1534a', ang:-0.08, tip:'#5a5f66' },
+    { dx:-5.5,  len:15, w:4.6, col:'#8c939b', ang:0.12,  tip:'#d0d7dc' }
+  ];
+  for (var i = 0; i < tools.length; i++){
+    var tl = tools[i];
+    c.save();
+    c.translate(x + tl.dx * s + xo, hipY + 2 * s);
+    c.rotate(tl.ang);
+    frr(c, -tl.w / 2, 0, tl.w, tl.len * s, 1.4 * s, tl.col);
+    frr(c, -tl.w / 2, tl.len * s - 3.4 * s, tl.w, 3.4 * s, 1.2 * s, tl.tip);
+    c.restore();
+  }
+  c.restore();
+
+  /* ---- 팔 ---- */
+  var armSwing = walk ? Math.sin(t * 8 + Math.PI) * 4.6 * s : 0;
+
+  /* 왼팔 */
+  limb(c, x - 13.4 * s + xo, shoY + 9 * s, x - 16.6 * s + xo + armSwing * 0.4, hipY - 12 * s, 7.4 * s, FWC.shirt);
+  circ(c, x - 16.6 * s + xo + armSwing * 0.4, hipY - 10 * s, 3.8 * s, FWC.glove);
+
+  /* 오른팔 */
+  if (pose === 'tighten'){
+    var hx = p.hx, hy = p.hy;
+    var elbowX = x + 16 * s + xo, elbowY = shoY + 28 * s;
+    limb(c, x + 13.4 * s + xo, shoY + 9 * s, elbowX, elbowY, 7.4 * s, FWC.shirt);
+    limb(c, elbowX, elbowY, hx + vib, hy, 6.8 * s, FWC.shirt);
+    /* 임팩트렌치 */
+    c.save();
+    c.translate(hx + vib, hy);
+    var ang = -0.20;
+    c.rotate(ang);
+    frr(c, -3 * s, -4.2 * s, 13 * s, 8.4 * s, 2.4 * s, '#f0b421');
+    frr(c, -3 * s, -4.2 * s, 13 * s, 2.6 * s, 1.2 * s, '#ffd15c');
+    frr(c, -1.4 * s, 2.6 * s, 5.6 * s, 8.6 * s, 2 * s, '#3b4046');
+    frr(c, 9 * s, -2.4 * s, 4.4 * s, 4.8 * s, 1 * s, '#c9d2da');
+    c.restore();
+    /* 손(장갑) */
+    circ(c, hx + vib, hy, 4.3 * s, FWC.glove);
+    circ(c, hx + vib - 1 * s, hy - 1.4 * s, 1.8 * s, 'rgba(255,255,255,.5)');
+    /* 에어 호스 */
+    c.save();
+    c.strokeStyle = '#3b4046'; c.lineWidth = 2 * s; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(hx + vib - 2 * s, hy + 8 * s);
+    c.quadraticCurveTo(hx - 10 * s, hy + 34 * s, x + 6 * s, y - 6 * s);
+    c.stroke();
+    c.restore();
+  } else if (pose === 'inspect'){
+    limb(c, x + 13.4 * s + xo, shoY + 9 * s, x + 20 * s + xo, shoY + 30 * s, 7.4 * s, FWC.shirt);
+    limb(c, x + 20 * s + xo, shoY + 30 * s, x + 16 * s + xo, shoY + 2 * s, 6.8 * s, FWC.shirt);
+    circ(c, x + 16 * s + xo, shoY + 1 * s, 4.2 * s, FWC.glove);
+  } else {
+    limb(c, x + 13.4 * s + xo, shoY + 9 * s, x + 16.6 * s + xo - armSwing * 0.4, hipY - 12 * s, 7.4 * s, FWC.shirt);
+    circ(c, x + 16.6 * s + xo - armSwing * 0.4, hipY - 10 * s, 3.8 * s, FWC.glove);
+  }
+
+  /* 목 */
+  frr(c, x - 5 * s + xo, shoY - 7 * s, 10 * s, 11 * s, 4 * s, FWC.skin);
+
+  /* 머리 */
+  ell(c, x + xo, headY, 14.6 * s, 15 * s, FWC.skin);
+  circ(c, x - 14.4 * s + xo, headY + 2 * s, 3 * s, FWC.skin);
+  circ(c, x + 14.4 * s + xo, headY + 2 * s, 3 * s, FWC.skin);
+
+  /* 얼굴 (기존 캐릭터와 같은 표정) */
+  drawFace({ blinkAmt: p.blinkAmt, t: t }, x + xo, headY, s);
+
+  /* 녹색 안전모 */
+  c.save();
+  /* 챙 */
+  ell(c, x + xo + 1.2 * s, headY - 7 * s, 18.4 * s, 5.2 * s, FWC.helmD);
+  /* 돔 */
+  c.beginPath();
+  c.ellipse(x + xo, headY - 2 * s, 15.8 * s, 16 * s, 0, Math.PI, 0);
+  c.closePath();
+  c.fillStyle = FWC.helm; c.fill();
+  /* 돔 하이라이트 */
+  c.save();
+  c.beginPath();
+  c.ellipse(x + xo, headY - 2 * s, 15.8 * s, 16 * s, 0, Math.PI, 0);
+  c.closePath(); c.clip();
+  var hg = c.createLinearGradient(x + xo - 16 * s, headY - 18 * s, x + xo + 10 * s, headY - 2 * s);
+  hg.addColorStop(0, 'rgba(255,255,255,.42)');
+  hg.addColorStop(0.55, 'rgba(255,255,255,.05)');
+  hg.addColorStop(1, 'rgba(0,0,0,.14)');
+  c.fillStyle = hg; c.fillRect(x + xo - 20 * s, headY - 20 * s, 40 * s, 22 * s);
+  c.restore();
+  /* 능선 */
+  c.strokeStyle = FWC.helmD; c.lineWidth = 1.6 * s;
+  c.beginPath();
+  c.moveTo(x + xo - 15 * s, headY - 3 * s);
+  c.quadraticCurveTo(x + xo, headY - 22 * s, x + xo + 15 * s, headY - 3 * s);
+  c.stroke();
+  /* 앞면 라벨 */
+  frr(c, x + xo - 4 * s, headY - 15 * s, 8 * s, 5 * s, 1.4 * s, 'rgba(255,255,255,.92)');
+  frr(c, x + xo - 2.4 * s, headY - 13.6 * s, 4.8 * s, 2.2 * s, 0.6 * s, FWC.helmD);
+  /* 턱끈 */
+  c.strokeStyle = 'rgba(60,66,72,.75)'; c.lineWidth = 1.3 * s;
+  c.beginPath(); c.moveTo(x - 12 * s + xo, headY - 6 * s); c.lineTo(x - 5 * s + xo, headY + 13 * s); c.stroke();
+  c.beginPath(); c.moveTo(x + 12 * s + xo, headY - 6 * s); c.lineTo(x + 5 * s + xo, headY + 13 * s); c.stroke();
+  c.restore();
+}
+
+/* ---------- 동적 요소 ---------- */
+function fFieldLive(q, t){
+  /* 연돌 경광등 */
+  var on = (Math.sin(t * 1.5) > 0.45);
+  q.save();
+  if (on){
+    var g = q.createRadialGradient(566, 86, 1, 566, 86, 20);
+    g.addColorStop(0, 'rgba(255,120,96,.85)');
+    g.addColorStop(1, 'rgba(255,120,96,0)');
+    q.fillStyle = g; q.fillRect(540, 62, 52, 48);
+  }
+  q.globalAlpha = on ? 1 : .45;
+  circ(q, 566, 86, 3.4, on ? '#ff6a52' : '#8d4a44');
+  q.restore();
+
+  /* 연기/김 (보일러동 옥상) */
+  q.save();
+  for (var i = 0; i < 4; i++){
+    var ph = ((t * 0.20 + i * 0.25) % 1);
+    var px = 566 + ph * 26 + Math.sin(ph * 5 + i) * 6;
+    var py = 84 - ph * 76;
+    q.globalAlpha = (1 - ph) * 0.16;
+    circ(q, px, py, 6 + ph * 20, '#ffffff');
+  }
+  q.restore();
+
+  /* 지상 먼지 */
+  q.save();
+  for (var k = 0; k < 10; k++){
+    var x = (k * 173 + t * 9) % W;
+    var y = 400 + ((k * 113 + Math.sin(t * 0.4 + k) * 22) % 260);
+    q.globalAlpha = 0.06 + 0.05 * Math.sin(t * 0.9 + k);
+    circ(q, x, y, 1.8, '#fffdf2');
+  }
+  q.restore();
+
+  /* 밸브 휠 살짝 흔들림(점검 중) */
+  q.save();
+  q.globalAlpha = .55;
+  q.strokeStyle = '#f7e9b8'; q.lineWidth = 1.2;
+  q.beginPath(); q.arc(690, FLD.pipe.y - FLD.pipe.r - 60, 15, t * 0.6, t * 0.6 + 0.6); q.stroke();
+  q.restore();
+}
+
+function fSparks(q, x, y, t, on){
+  if (!on) return;
+  var k = Math.floor(t * 13);
+  for (var i = 0; i < 10; i++){
+    var seed = (k * 41 + i * 97) % 991;
+    var a = (seed / 991) * Math.PI * 2 + i;
+    var sp = 12 + (seed % 44);
+    var ph = ((t * 13 + i * 0.36) % 1);
+    var px = x + Math.cos(a) * sp * ph;
+    var py = y + Math.sin(a) * sp * ph * 0.85 + ph * ph * 9;
+    q.save();
+    q.globalAlpha = (1 - ph) * 0.95;
+    circ(q, px, py, 1.7 * (1 - ph * 0.55), '#ffe79f');
+    if (i % 3 === 0) circ(q, px, py, 0.8, '#fffdf0');
+    q.restore();
+  }
+  var fl = 0.30 + 0.30 * Math.abs(Math.sin(t * 21));
+  q.save();
+  q.globalAlpha = fl;
+  var g = q.createRadialGradient(x, y, 1, x, y, 26);
+  g.addColorStop(0, 'rgba(255,246,200,.9)');
+  g.addColorStop(0.45, 'rgba(255,206,110,.45)');
+  g.addColorStop(1, 'rgba(255,190,80,0)');
+  q.fillStyle = g; q.fillRect(x - 30, y - 30, 60, 60);
+  q.restore();
+
+  /* 조여지는 볼트 주변 작은 손떨림 표시 */
+  q.save();
+  q.globalAlpha = .5;
+  q.strokeStyle = '#fff4cf'; q.lineWidth = 1.1;
+  q.beginPath(); q.arc(x + 4, y - 4, 8 + Math.sin(t * 30) * 1.4, -0.5, 0.9); q.stroke();
+  q.restore();
+}
+
+/* ---------- 현장 업데이트 ---------- */
+function updateField(dt){
+  var w = FW;
+  w.t += dt;
+  w.blink -= dt;
+  if (w.blink < 0) w.blink = rnd(2.2, 5.4);
+  w.blinkAmt = w.blink < 0.16 ? 1 : 0;
+
+  if (w.walk){
+    var d = w.walk.to - w.x;
+    w.face = d > 0 ? 1 : -1;
+    var step = w.speed * dt;
+    if (Math.abs(d) <= step){
+      w.x = w.walk.to;
+      var then = w.walk.then;
+      w.walk = null;
+      if (then) then();
+    } else {
+      w.x += (d > 0 ? 1 : -1) * step;
+    }
+    return;
+  }
+
+  if (w.phase === 'tighten'){
+    w.holdT -= dt;
+    if (w.holdT <= 0){
+      w.phase = 'walk';
+      w.walk = { to: w.restX, then: function(){
+        w.phase = 'inspect';
+        w.holdT = rnd(3.6, 5.4);
+      }};
+    }
+  } else if (w.phase === 'inspect'){
+    w.holdT -= dt;
+    if (w.holdT <= 0){
+      w.phase = 'walk';
+      w.walk = { to: w.homeX, then: function(){
+        w.phase = 'tighten';
+        w.holdT = rnd(6.4, 9.6);
+      }};
+    }
+  }
+}
+
+/* ---------- 현장 렌더 ---------- */
+function drawField(t){
+  fq.setTransform(dpr * FS, 0, 0, dpr * FS, 0, 0);
+  fq.clearRect(0, 0, W, H);
+  fq.lineJoin = 'round'; fq.lineCap = 'round'; fq.textBaseline = 'middle';
+  fq.drawImage(fbg, 0, 0, W, H);
+
+  fFieldLive(fq, t);
+
+  fq.drawImage(ffg, 0, 0, W, H);
+
+  var w = FW;
+  var pose = w.walk ? 'walk' : (w.phase === 'tighten' ? 'tighten' : 'inspect');
+
+  if (fieldSel){
+    fq.save();
+    fq.strokeStyle = 'rgba(193,51,76,.82)';
+    fq.lineWidth = 2.1;
+    fq.setLineDash([7, 6]);
+    fq.lineDashOffset = -t * 16;
+    ell(fq, w.x, w.deckY + 1, 23, 7.2);
+    fq.stroke();
+    fq.setLineDash([]);
+    fq.globalAlpha = .15; fq.fillStyle = '#c1334c';
+    ell(fq, w.x, w.deckY + 1, 23, 7.2);
+    fq.restore();
+  }
+
+  withCtx(fq, function(){
+    drawFieldFig({
+      x: w.x, y: w.deckY, t: w.t, s: 1, pose: pose,
+      blinkAmt: w.blinkAmt, hx: w.handX, hy: w.handY
+    });
+  });
+
+  fSparks(fq, w.handX + 11, w.handY - 1, t, pose === 'tighten');
+
+  /* 비네트 */
+  var vg = fq.createRadialGradient(W/2, H*0.46, 240, W/2, H*0.46, 660);
+  vg.addColorStop(0, 'rgba(30,40,48,0)');
+  vg.addColorStop(1, 'rgba(24,34,42,.20)');
+  fq.fillStyle = vg; fq.fillRect(0, 0, W, H);
+}
+
+/* ---------- 말풍선 ---------- */
+var fieldBubble = document.getElementById('fieldBubble');
+var fieldSel = null;
+var ftailEl = document.getElementById('ftail');
+var fBubRank = document.getElementById('fbRank');
+var fBubName = document.getElementById('fbName');
+var fBubBadge = document.getElementById('fbBadge');
+var fBubZone = document.getElementById('fbZone');
+var fBubTask = document.getElementById('fbTask');
+var fBubNext = document.getElementById('fbNext');
+
+var FIELD_INFO = {
+  rank: '비계 작업 · 현장',
+  name: '현장 반장',
+  state: 'working',
+  stateLabel: '일하는 중',
+  zone: '천연가스발전소 현장',
+  task: '대형 배관 주변 시스템·강관 비계 설치 및 해체. 녹색 안전모·파란 작업복·안전벨트·공구벨트(임팩렌치·렌치·절단기·가위) 착용 현장 작업',
+  next: '현장 안전 점검 · 퇴근 후 크러쉬 사업 총괄'
+};
+
+function fillFieldBubble(){
+  fBubRank.textContent = FIELD_INFO.rank;
+  fBubName.textContent = FIELD_INFO.name;
+  fBubBadge.className = 'badge w';
+  fBubBadge.querySelector('span').textContent = FIELD_INFO.stateLabel;
+  fBubZone.textContent = FIELD_INFO.zone;
+  fBubTask.textContent = FIELD_INFO.task;
+  fBubNext.textContent = FIELD_INFO.next;
+}
+
+function openFieldBubble(ax, ay){
+  fieldSel = { ax: ax, ay: ay };
+  fillFieldBubble();
+  fieldBubble.hidden = false;
+  placeFieldBubble();
+}
+
+function closeFieldBubble(){
+  fieldSel = null;
+  fieldBubble.hidden = true;
+}
+
+function placeFieldBubble(){
+  if (!fieldSel || fieldBubble.hidden) return;
+  var rect = fScene.getBoundingClientRect();
+  var ax = fieldSel.ax * FS, ay = fieldSel.ay * FS;
+  var bw = fieldBubble.offsetWidth, bh = fieldBubble.offsetHeight;
+  var pad = 6;
+
+  var left = clamp(ax - bw/2, pad, Math.max(pad, rect.width - bw - pad));
+  var top = ay - bh - 14;
+  var below = false;
+  if (top < pad){ top = ay + 24; below = true; }
+  top = clamp(top, pad, Math.max(pad, rect.height - bh - pad));
+
+  fieldBubble.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+
+  var tx = clamp(ax - left, 16, bw - 16);
+  if (below){
+    ftailEl.className = 'tail t';
+    ftailEl.style.left = (tx - 6.5) + 'px';
+    ftailEl.style.top = '-6px';
+  } else {
+    ftailEl.className = 'tail b';
+    ftailEl.style.left = (tx - 6.5) + 'px';
+    ftailEl.style.top = (bh - 6.5) + 'px';
+  }
+}
+
+var FSPOT = [
+  { k:'scaffold', x1:104, y1:190, x2:506, y2:700, ax:420, ay:300 },
+  { k:'pipe',     x1:508, y1:286, x2:900, y2:338, ax:790, ay:292 },
+  { k:'gas',      x1:508, y1:250, x2:900, y2:286, ax:700, ay:262 },
+  { k:'stack',    x1:530, y1:60,  x2:640, y2:208, ax:566, ay:70 }
+];
+
+function fieldHitTest(wx, wy){
+  var w = FW;
+  var px = w.x, py = w.deckY - 62;
+  var dx = wx - px, dy = wy - py;
+  if (Math.sqrt(dx*dx + dy*dy) < 48) return { k:'worker', ax:px + 6, ay:py - 62 };
+  for (var i = 0; i < FSPOT.length; i++){
+    var h = FSPOT[i];
+    if (wx >= h.x1 && wx <= h.x2 && wy >= h.y1 && wy <= h.y2) return h;
+  }
+  return null;
+}
+
+var fieldTap = null;
+fcv.addEventListener('pointerdown', function(e){
+  fieldTap = { x: e.clientX, y: e.clientY, t: Date.now() };
+}, { passive: true });
+fcv.addEventListener('pointercancel', function(){ fieldTap = null; }, { passive: true });
+fcv.addEventListener('pointerup', function(e){
+  if (!fieldTap) return;
+  var dx = e.clientX - fieldTap.x, dy = e.clientY - fieldTap.y;
+  var dragged = Math.sqrt(dx*dx + dy*dy) > 10 || (Date.now() - fieldTap.t) > 700;
+  fieldTap = null;
+  if (dragged) return;
+  var r = fcv.getBoundingClientRect();
+  var hit = fieldHitTest((e.clientX - r.left) / FS, (e.clientY - r.top) / FS);
+  if (hit) openFieldBubble(hit.ax, hit.ay);
+  else closeFieldBubble();
+}, { passive: true });
+
+fcv.addEventListener('pointermove', function(e){
+  if (e.pointerType !== 'mouse') return;
+  var r = fcv.getBoundingClientRect();
+  var hit = fieldHitTest((e.clientX - r.left) / FS, (e.clientY - r.top) / FS);
+  fcv.style.cursor = hit ? 'pointer' : 'default';
+}, { passive: true });
+
+document.getElementById('fbClose').addEventListener('click', function(e){
+  e.stopPropagation();
+  closeFieldBubble();
+});
+
+/* ---------- 현장 칩 ---------- */
+var fieldChipsEl = document.getElementById('fieldChips');
+var FIELD_CHIPS = [
+  { k:'worker',   label:'현장 반장' },
+  { k:'scaffold', label:'비계' },
+  { k:'pipe',     label:'대형 배관' },
+  { k:'gas',      label:'가스 배관' },
+  { k:'stack',    label:'연돌' }
+];
+FIELD_CHIPS.forEach(function(c){
+  var b = document.createElement('button');
+  b.className = 'chip spot';
+  b.type = 'button';
+  b.dataset.id = c.k;
+  b.innerHTML = '<i style="background:#c8871c"></i><span>' + c.label + '</span>';
+  b.addEventListener('click', function(){
+    if (c.k === 'worker'){
+      openFieldBubble(FW.x + 6, FW.deckY - 124);
+      return;
+    }
+    for (var i = 0; i < FSPOT.length; i++){
+      if (FSPOT[i].k === c.k){ openFieldBubble(FSPOT[i].ax, FSPOT[i].ay); return; }
+    }
+  });
+  fieldChipsEl.appendChild(b);
+});
+
+/* ---------- 캔버스 크기 ---------- */
+function resizeField(){
+  var r = fScene.getBoundingClientRect();
+  var cssW = Math.max(1, r.width);
+  fcv.width = Math.round(cssW * dpr);
+  fcv.height = Math.round(cssW * (H/W) * dpr);
+  FS = cssW / W;
+  buildFieldBG();
+  buildFieldFG();
+  if (fieldSel) placeFieldBubble();
+}
+
+fillFieldBubble();
+
+/* 테스트/디버그용 */
+var FIELD_API = {
+  worker: function(){ return { x: FW.x, deckY: FW.deckY, phase: FW.phase, walk: !!FW.walk, pose: (FW.walk ? 'walk' : FW.phase) }; },
+  spaces: function(){ return { active: activeSpace, scrollLeft: trackEl.scrollLeft, w: trackEl.clientWidth }; },
+  go: function(name){ setSpace(name, true); },
+  open: function(k){
+    if (k === 'worker'){ openFieldBubble(FW.x + 6, FW.deckY - 124); return true; }
+    for (var i = 0; i < FSPOT.length; i++){ if (FSPOT[i].k === k){ openFieldBubble(FSPOT[i].ax, FSPOT[i].ay); return true; } }
+    return false;
+  },
+  close: closeFieldBubble,
+  hits: FSPOT,
+  hud: function(){
+    return {
+      active: activeSpace,
+      scale: FS,
+      selected: fieldSel,
+      sceneW: fScene.getBoundingClientRect().width,
+      bubble: fieldBubble.hidden ? null : fieldBubble.getBoundingClientRect(),
+      pos: { x: FW.x, y: FW.deckY, phase: FW.phase, walk: !!FW.walk }
+    };
+  }
+};
+/* ==== FIELD SCENE END ==== */
+
 /* ---------- 두 공간 전환 ---------- */
 var trackEl = document.getElementById('track');
 var activeSpace = 'office';
 var tabOffice = document.getElementById('tabOffice');
 var tabShop = document.getElementById('tabShop');
+var tabField = document.getElementById('tabField');
+var SPACE_ORDER = ['office', 'shop', 'field'];
 var arrowEl = document.getElementById('arrow');
 var hintEl = document.getElementById('hint');
 var noteEl = document.getElementById('note');
@@ -3272,11 +4726,13 @@ var hintTimer = null;
 
 var SPACE_HINT = {
   office: '캐릭터나 책상을 탭하면 하는 일이 말풍선으로 떠요',
-  shop: '사모님이나 데스크·포스기·전신거울·행거를 탭하면 매장 정보가 떠요'
+  shop: '사모님이나 데스크·포스기·전신거울·행거를 탭하면 매장 정보가 떠요',
+  field: '현장 반장이나 비계·대형 배관·가스 배관·연돌을 탭하면 현장 정보가 떠요'
 };
 var SPACE_NOTE = {
   office: '<span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 직원들의 업무 상태가 바뀌면 사무실을 다시 만들어 달라고 하면 돼요.</span>',
-  shop: '<span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 사모님의 3평 도매매장. 매장 운영이 바뀌면 다시 만들어 달라고 하면 돼요.</span>'
+  shop: '<span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 사모님의 3평 도매매장. 매장 운영이 바뀌면 다시 만들어 달라고 하면 돼요.</span>',
+  field: '<span class="dot"></span><span><b>2026-11-29 기준 스냅샷.</b> 천연가스발전소 비계 현장. 현장 구성이 바뀌면 다시 만들어 달라고 하면 돼요.</span>'
 };
 
 function syncSpaceUI(name){
@@ -3284,16 +4740,20 @@ function syncSpaceUI(name){
   document.body.dataset.space = name;
   tabOffice.setAttribute('aria-selected', name === 'office' ? 'true' : 'false');
   tabShop.setAttribute('aria-selected', name === 'shop' ? 'true' : 'false');
+  tabField.setAttribute('aria-selected', name === 'field' ? 'true' : 'false');
   hintEl.textContent = SPACE_HINT[name];
   hintEl.classList.remove('gone');
   clearTimeout(hintTimer);
   hintTimer = setTimeout(function(){ hintEl.classList.add('gone'); }, 7000);
   noteEl.innerHTML = SPACE_NOTE[name];
-  if (name === 'shop') closeBubble(); else closeShopBubble();
+  if (name !== 'office') closeBubble();
+  if (name !== 'shop') closeShopBubble();
+  if (name !== 'field') closeFieldBubble();
 }
 
 function setSpace(name, instant){
-  var idx = name === 'shop' ? 1 : 0;
+  var idx = SPACE_ORDER.indexOf(name);
+  if (idx < 0) idx = 0;
   syncSpaceUI(name);
   var left = idx * trackEl.clientWidth;
   if (Math.abs(trackEl.scrollLeft - left) > 2){
@@ -3305,7 +4765,7 @@ function setSpace(name, instant){
   setTimeout(function(){ arrowEl.classList.add('gone'); }, 900);
 }
 
-[tabOffice, tabShop].forEach(function(btn){
+[tabOffice, tabShop, tabField].forEach(function(btn){
   btn.addEventListener('click', function(){ setSpace(btn.dataset.space); });
 });
 
@@ -3316,8 +4776,8 @@ trackEl.addEventListener('scroll', function(){
   requestAnimationFrame(function(){
     spaceScrollTick = false;
     var w = trackEl.clientWidth || 1;
-    var i = Math.round(trackEl.scrollLeft / w);
-    var name = i >= 1 ? 'shop' : 'office';
+    var i = clamp(Math.round(trackEl.scrollLeft / w), 0, SPACE_ORDER.length - 1);
+    var name = SPACE_ORDER[i];
     if (name !== activeSpace){
       syncSpaceUI(name);
       arrowEl.classList.add('gone');
@@ -3340,6 +4800,7 @@ function resize(){
   S = cssW / W;
   buildBG();
   resizeShop();
+  resizeField();
   if (selected) placeBubble();
 }
 
@@ -3384,6 +4845,7 @@ document.addEventListener('visibilitychange', function(){
 /* 테스트/디버그용 */
 window.__office = {
   staff: STAFF,
+  fe: FIELD_API,
   state: ST,
   shop: {
     samo: SAMO,
